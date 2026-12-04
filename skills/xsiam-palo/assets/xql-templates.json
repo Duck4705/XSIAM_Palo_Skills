@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "production_templates": [],
+  "reason": "Dataset and IOC fields must be verified and imported per tenant; no universal production fields are assumed.",
+  "supported_pattern": "dataset = VERIFIED_DATASET | filter VERIFIED_FIELD = JSON_QUOTED_IOC | limit BOUNDED_LIMIT"
+}

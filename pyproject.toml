@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xsiam-palo-skills"
+version = "1.0.0"
+description = "Read-only Cortex XSIAM investigations via CLI and MCP"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp==1.26.0", "httpx==0.28.1", "pydantic==2.12.5", "keyring==25.7.0", "cryptography==46.0.3", "filelock==3.20.0", "playwright==1.56.0", "jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.1", "pytest-asyncio==1.3.0", "PyYAML==6.0.3", "build==1.3.0"]
+
+[project.scripts]
+xsiam = "xsiam.cli:main"
+xsiam-mcp = "xsiam.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xsiam = ["contracts.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

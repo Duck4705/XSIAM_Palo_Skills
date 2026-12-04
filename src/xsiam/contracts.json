@@ -1,0 +1,3313 @@
+{
+  "cases": {
+    "route": "/public_api/v1/case/search",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cases-apis/cases",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "case_id",
+                      "starred",
+                      "case_domain",
+                      "severity",
+                      "creation_time",
+                      "last_update_time",
+                      "modification_time",
+                      "status_progress",
+                      "assigned_user",
+                      "assigned_user_pretty",
+                      "asset_ids",
+                      "asset_names",
+                      "asset_classes",
+                      "asset_group_ids",
+                      "asset_categories",
+                      "asset_regions",
+                      "asset_providers",
+                      "asset_accounts",
+                      "asset_types",
+                      "asset_cloud_account_names",
+                      "asset_external_provider_ids",
+                      "asset_group_names",
+                      "asset_tags",
+                      "resolution_timer",
+                      "resolution_sla"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "nin",
+                      "gte",
+                      "lte",
+                      "eq",
+                      "contains",
+                      "not_contains",
+                      "neq",
+                      "json_eq",
+                      "json_neq",
+                      "gt",
+                      "lt"
+                    ]
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "value"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "search_from": {
+              "type": "integer",
+              "default": 0
+            },
+            "search_to": {
+              "type": "integer",
+              "default": 100
+            },
+            "sort": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "case_id",
+                    "severity",
+                    "creation_time",
+                    "modification_time",
+                    "resolution_timer",
+                    "resolution_sla"
+                  ]
+                },
+                "keyword": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "TOTAL_COUNT": {
+              "type": "integer"
+            },
+            "FILTER_COUNT": {
+              "type": "integer"
+            },
+            "DATA": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Case"
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Case": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "integer"
+            },
+            "is_blocked": {
+              "type": "boolean"
+            },
+            "case_name": {
+              "type": "string"
+            },
+            "creation_time": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "modification_time": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "status_progress": {
+              "type": "string"
+            },
+            "resolve_reason": {
+              "type": "string",
+              "nullable": true
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "assigned_user_mail": {
+              "type": "string",
+              "nullable": true
+            },
+            "assigned_user_pretty_name": {
+              "type": "string",
+              "nullable": true
+            },
+            "issue_count": {
+              "type": "integer"
+            },
+            "user_severity": {
+              "type": "string",
+              "nullable": true,
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "low_severity_issue_count": {
+              "type": "integer"
+            },
+            "med_severity_issue_count": {
+              "type": "integer"
+            },
+            "high_severity_issue_count": {
+              "type": "integer"
+            },
+            "critical_severity_issue_count": {
+              "type": "integer"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "host_count": {
+              "type": "integer"
+            },
+            "resolve_comment": {
+              "type": "string",
+              "nullable": true
+            },
+            "resolved_timestamp": {
+              "type": "integer",
+              "format": "int64",
+              "nullable": true
+            },
+            "xdr_url": {
+              "type": "string"
+            },
+            "starred": {
+              "type": "boolean"
+            },
+            "hosts": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "users": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "aggregated_score": {
+              "type": "integer",
+              "nullable": true
+            },
+            "wildfire_hits": {
+              "type": "integer"
+            },
+            "mitre_tactics_ids_and_names": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "mitre_techniques_ids_and_names": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "issue_categories": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "custom_fields": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true
+            },
+            "asset_ids": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_group_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_group_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Asset"
+              }
+            },
+            "case_domain": {
+              "type": "string"
+            },
+            "issue_ids": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "integer"
+              }
+            },
+            "file_artifact_ids": {
+              "type": "object",
+              "properties": {
+                "DATA": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "TOTAL_COUNT": {
+                  "type": "integer"
+                }
+              }
+            },
+            "network_artifact_ids": {
+              "type": "object",
+              "properties": {
+                "DATA": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "TOTAL_COUNT": {
+                  "type": "integer"
+                }
+              }
+            },
+            "case_team": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "member_type": {
+                    "type": "string",
+                    "enum": [
+                      "USER",
+                      "GROUP"
+                    ]
+                  },
+                  "team_role": {
+                    "type": "string",
+                    "enum": [
+                      "OWNER",
+                      "MEMBER"
+                    ]
+                  }
+                }
+              }
+            },
+            "access_mode": {
+              "type": "string",
+              "enum": [
+                "CASE_SCOPE",
+                "TEAM_ONLY"
+              ]
+            },
+            "resolution_timer": {
+              "type": "object",
+              "nullable": true
+            },
+            "resolution_sla": {
+              "type": "object",
+              "nullable": true
+            }
+          }
+        },
+        "Asset": {
+          "type": "object",
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "asset_name": {
+              "type": "string"
+            },
+            "asset_type": {
+              "type": "string"
+            },
+            "asset_region": {
+              "type": "string"
+            },
+            "asset_group_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "asset_provider": {
+              "type": "string"
+            },
+            "asset_account": {
+              "type": "string"
+            },
+            "asset_category": {
+              "type": "string"
+            },
+            "asset_cloud_account_name": {
+              "type": "string"
+            },
+            "asset_external_provider_id": {
+              "type": "string"
+            },
+            "asset_tags": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "asset_group_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "BadRequest": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Unauthorized": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "InternalError": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "case_artifacts": {
+    "route": "/public_api/v1/case/artifacts/{case-id}/",
+    "method": "GET",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cases-apis/cases",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "maxProperties": 0
+    },
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/CaseArtifact"
+      }
+    },
+    "components": {
+      "schemas": {
+        "CaseArtifact": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "integer"
+            },
+            "network_artifacts": {
+              "type": "object",
+              "properties": {
+                "DATA": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Artifact"
+                  }
+                },
+                "TOTAL_COUNT": {
+                  "type": "integer"
+                }
+              }
+            },
+            "file_artifacts": {
+              "type": "object",
+              "properties": {
+                "DATA": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Artifact"
+                  }
+                },
+                "TOTAL_COUNT": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "Artifact": {
+          "type": "object",
+          "properties": {
+            "artifact_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "file_sha256": {
+              "type": "string"
+            },
+            "file_signature_status": {
+              "type": "string"
+            },
+            "file_wildfire_verdict": {
+              "type": "string"
+            },
+            "is_malicious": {
+              "type": "boolean"
+            },
+            "is_manual": {
+              "type": "boolean"
+            },
+            "is_process": {
+              "type": "boolean"
+            },
+            "low_confidence": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "responses": {
+        "BadRequest": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Unauthorized": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "InternalError": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "case_timeline": {
+    "route": "/public_api/v1/case/timeline/{case-id}/",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cases-apis/cases",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "record_type",
+                      "record_subtype",
+                      "record_name",
+                      "source",
+                      "source_id",
+                      "record_id",
+                      "occurred_at",
+                      "creation_time",
+                      "is_evidence",
+                      "evidence_comment",
+                      "evidence_flag_time",
+                      "evidence_flag_by",
+                      "tags",
+                      "timelines"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "nin",
+                      "eq",
+                      "neq",
+                      "gte",
+                      "lte",
+                      "contains",
+                      "not_contains"
+                    ]
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "search_from": {
+              "type": "integer",
+              "default": 0
+            },
+            "search_to": {
+              "type": "integer",
+              "default": 100
+            },
+            "sort": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "occurred_at",
+                    "creation_time",
+                    "record_type",
+                    "record_subtype",
+                    "record_name",
+                    "source",
+                    "source_id",
+                    "is_evidence",
+                    "evidence_comment",
+                    "evidence_flag_time",
+                    "evidence_flag_by"
+                  ]
+                },
+                "keyword": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "dsc"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "DATA": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "record_id": {
+                    "type": "string"
+                  },
+                  "record_name": {
+                    "type": "string"
+                  },
+                  "record_type": {
+                    "type": "string"
+                  },
+                  "record_subtype": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "timelines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "source_id": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "creation_time": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "occurred_at": {
+                    "type": "integer"
+                  },
+                  "is_evidence": {
+                    "type": "boolean"
+                  },
+                  "evidence_title": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "evidence_comment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "evidence_flag_time": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "evidence_flag_by": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "filename": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "query_execution_id": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "FILTER_COUNT": {
+              "type": "integer"
+            },
+            "TOTAL_COUNT": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "reply": {
+              "type": "object",
+              "properties": {
+                "err_code": {
+                  "type": "integer"
+                },
+                "err_msg": {
+                  "type": "string"
+                },
+                "err_extra": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "assets": {
+    "route": "/public_api/v1/assets",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/asset-inventory",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "$ref": "#/components/schemas/assets_body"
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "issues_breakdown": {
+                    "type": "object",
+                    "properties": {
+                      "critical": {
+                        "type": "integer"
+                      },
+                      "high": {
+                        "type": "integer"
+                      },
+                      "low": {
+                        "type": "integer"
+                      },
+                      "medium": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "xdm.asset.first_observed": {
+                    "type": "integer"
+                  },
+                  "xdm.asset.cloud.region": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "xdm.asset.last_observed": {
+                    "type": "integer"
+                  },
+                  "issues_critical": {
+                    "type": "integer"
+                  },
+                  "xdm.asset.strong_id": {
+                    "type": "string"
+                  },
+                  "xdm.asset.type.category": {
+                    "type": "string"
+                  },
+                  "xdm.asset.name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "xdm.asset.type.name": {
+                    "type": "string"
+                  },
+                  "cases_breakdown": {
+                    "type": "object",
+                    "properties": {
+                      "critical": {
+                        "type": "integer"
+                      },
+                      "high": {
+                        "type": "integer"
+                      },
+                      "low": {
+                        "type": "integer"
+                      },
+                      "medium": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "xdm.asset.provider": {
+                    "type": "string"
+                  },
+                  "xdm.asset.type.class": {
+                    "type": "string"
+                  },
+                  "xdm.asset.id": {
+                    "type": "string"
+                  },
+                  "xdm.asset.type.id": {
+                    "type": "string"
+                  },
+                  "cases_critical": {
+                    "type": "integer"
+                  },
+                  "xdm.asset.group_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "xdm.asset.realm": {
+                    "type": "string"
+                  },
+                  "xdm.asset.hierarchy.path": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "xdm.asset.hierarchy.id_path": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "xdm.asset.resource_group": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "xdm.asset.owners": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "nullable": true
+                  },
+                  "xdm.asset.owners_obj": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "nullable": true
+                  },
+                  "xdm.host.ipv4_addresses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "filter_count": {
+                  "type": "integer"
+                },
+                "total_count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "assets_body": {
+          "type": "object",
+          "properties": {
+            "request_data": {
+              "type": "object",
+              "properties": {
+                "filters": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AndFilter"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OrFilter"
+                    }
+                  ]
+                },
+                "on_demand_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "sort": {
+                  "$ref": "#/components/schemas/Sort"
+                },
+                "search_from": {
+                  "type": "integer"
+                },
+                "search_to": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "AndFilter": {
+          "required": [
+            "AND"
+          ],
+          "type": "object",
+          "properties": {
+            "AND": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FilterCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AndFilter"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OrFilter"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "FilterCondition": {
+          "required": [
+            "SEARCH_FIELD",
+            "SEARCH_TYPE",
+            "SEARCH_VALUE"
+          ],
+          "type": "object",
+          "properties": {
+            "SEARCH_FIELD": {
+              "type": "string"
+            },
+            "SEARCH_TYPE": {
+              "type": "string",
+              "enum": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "LT",
+                "GTE",
+                "LTE",
+                "IN",
+                "NIN",
+                "RLIKE",
+                "NRLIKE",
+                "WILDCARD",
+                "WILDCARD_NOT",
+                "CONTAINS",
+                "NCONTAINS",
+                "IP_MATCH",
+                "NIP_MATCH",
+                "ARRAY_CONTAINS",
+                "ARRAY_NOT_CONTAINS",
+                "IS_EMPTY",
+                "NIS_EMPTY",
+                "REGEX",
+                "REGEX_NOT",
+                "IPLIST_MATCH",
+                "NLISTIP_MATCH",
+                "INCIDR",
+                "NINCIDR",
+                "INCIDR6",
+                "NINCIDR6",
+                "RANGE",
+                "RELATIVE_TIMESTAMP",
+                "JSON_IS_NOT_EMPTY",
+                "IS",
+                "IS_NOT",
+                "LIKE_ANY",
+                "NOT_LIKE_ANY",
+                "JSON_SEARCH",
+                "CONTAINS_IN_LIST",
+                "NOT_CONTAINS_IN_LIST",
+                "ARRAY_LEN_EQ",
+                "ARRAY_LEN_NEQ",
+                "ARRAY_CONTAINS_NUMBERS",
+                "JSON_EQ",
+                "JSON_NEQ",
+                "JSON_WILDCARD",
+                "JSON_WILDCARD_NOT",
+                "JSON_GT",
+                "JSON_LT",
+                "JSON_GTE",
+                "JSON_LTE",
+                "JSON_CONTAINS",
+                "JSON_CONTAINS_NOT",
+                "JSON_ARRAY_CONTAINS",
+                "JSON_ARRAY_CONTAINS_NOT",
+                "JSON_ARRAY_NOT_CONTAINED_IN",
+                "JSON_IS_EMPTY"
+              ]
+            },
+            "SEARCH_VALUE": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "OrFilter": {
+          "required": [
+            "OR"
+          ],
+          "type": "object",
+          "properties": {
+            "OR": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FilterCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AndFilter"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OrFilter"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "Sort": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SortObject"
+          }
+        },
+        "SortObject": {
+          "required": [
+            "FIELD"
+          ],
+          "type": "object",
+          "properties": {
+            "FIELD": {
+              "type": "string"
+            },
+            "ORDER": {
+              "type": "string",
+              "enum": [
+                "DESC",
+                "ASC"
+              ]
+            }
+          }
+        },
+        "BadRequestErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        },
+        "UnauthorizedErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        },
+        "GenericErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "asset": {
+    "route": "/public_api/v1/assets/{id}",
+    "method": "GET",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/asset-inventory",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "maxProperties": 0
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "xdm.asset.last_observed": {
+                "type": "integer"
+              },
+              "xdm.asset.cloud.region": {
+                "type": "string",
+                "nullable": true
+              },
+              "xdm.asset.id": {
+                "type": "string"
+              },
+              "xdm.asset.provider": {
+                "type": "string"
+              },
+              "xdm.asset.first_observed": {
+                "type": "integer"
+              },
+              "xdm.asset.type.name": {
+                "type": "string"
+              },
+              "xdm.asset.strong_id": {
+                "type": "string"
+              },
+              "xdm.asset.name": {
+                "type": "string",
+                "nullable": true
+              },
+              "xdm.asset.type.class": {
+                "type": "string"
+              },
+              "xdm.asset.type.id": {
+                "type": "string"
+              },
+              "xdm.asset.type.category": {
+                "type": "string"
+              },
+              "issues_critical": {
+                "type": "integer"
+              },
+              "xdm.asset.realm": {
+                "type": "string"
+              },
+              "xdm.asset.group_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cases_breakdown": {
+                "type": "object",
+                "properties": {
+                  "critical": {
+                    "type": "integer"
+                  },
+                  "high": {
+                    "type": "integer"
+                  },
+                  "low": {
+                    "type": "integer"
+                  },
+                  "medium": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "issues_breakdown": {
+                "type": "object",
+                "properties": {
+                  "critical": {
+                    "type": "integer"
+                  },
+                  "high": {
+                    "type": "integer"
+                  },
+                  "low": {
+                    "type": "integer"
+                  },
+                  "medium": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "cases_critical": {
+                "type": "integer"
+              },
+              "xdm.asset.owners": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true
+              },
+              "xdm.asset.owners_obj": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "nullable": true
+              },
+              "xdm.host.ipv4_addresses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "filter_count": {
+              "type": "integer"
+            },
+            "total_count": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "UnauthorizedErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        },
+        "NotFoundErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        },
+        "GenericErrorResponse": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "integer"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "datasets": {
+    "route": "/public_api/v1/xql/get_datasets",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/dataset-management",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dataset_name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "log_update_type": {
+                "type": "string"
+              },
+              "last_updated": {
+                "type": "integer"
+              },
+              "total_days_stored": {
+                "type": "integer"
+              },
+              "hot_range": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "cold_range": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "total_size_stored": {
+                "type": "integer"
+              },
+              "average_daily_size": {
+                "type": "integer"
+              },
+              "total_events": {
+                "type": "integer"
+              },
+              "average_event_size": {
+                "type": "integer"
+              },
+              "ttl": {
+                "type": "integer"
+              },
+              "default_query_target": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {}
+  },
+  "endpoints": {
+    "route": "/public_api/v1/endpoints/get_endpoints",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/endpoint-management",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object"
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agent_id": {
+                "type": "string"
+              },
+              "agent_status": {
+                "type": "string"
+              },
+              "operational_status": {
+                "type": "string"
+              },
+              "host_name": {
+                "type": "string"
+              },
+              "agent_type": {
+                "type": "string"
+              },
+              "ip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "last_seen": {
+                "type": "integer"
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "server_tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "endpoint_tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "string"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "endpoint": {
+    "route": "/public_api/v1/endpoints/get_endpoint",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/endpoint-management",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "endpoint_id_list",
+                      "endpoint_status",
+                      "dist_name",
+                      "first_seen",
+                      "last_seen",
+                      "ip_list",
+                      "group_name",
+                      "platform",
+                      "alias",
+                      "isolate",
+                      "hostname",
+                      "public_ip_list",
+                      "cloud_provider",
+                      "cloud_region",
+                      "cloud_provider_account_id",
+                      "cloud_instance_id",
+                      "cloud_id"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "gte",
+                      "lte"
+                    ]
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "operator",
+                  "value"
+                ]
+              }
+            },
+            "search_from": {
+              "type": "integer"
+            },
+            "search_to": {
+              "type": "integer"
+            },
+            "sort": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "endpoint_id",
+                    "first_seen",
+                    "last_seen"
+                  ],
+                  "default": "first_seen"
+                },
+                "keyword": {
+                  "type": "string",
+                  "enum": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "default": "DESC"
+                }
+              },
+              "required": [
+                "field",
+                "keyword"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "total_count": {
+              "type": "integer"
+            },
+            "result_count": {
+              "type": "integer"
+            },
+            "endpoints": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "endpoint_id": {
+                    "type": "string"
+                  },
+                  "endpoint_name": {
+                    "type": "string"
+                  },
+                  "endpointTags": {
+                    "type": "string"
+                  },
+                  "endpoint_type": {
+                    "type": "string"
+                  },
+                  "endpoint_status": {
+                    "type": "string"
+                  },
+                  "operational_status_details": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "os_type": {
+                    "type": "string"
+                  },
+                  "os_version": {
+                    "type": "string"
+                  },
+                  "ip": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ipv6": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "public_ip": {
+                    "type": "string"
+                  },
+                  "users": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "domain": {
+                    "type": "string"
+                  },
+                  "alias": {
+                    "type": "string"
+                  },
+                  "first_seen": {
+                    "type": "integer"
+                  },
+                  "last_seen": {
+                    "type": "integer"
+                  },
+                  "content_version": {
+                    "type": "string"
+                  },
+                  "installation_package": {
+                    "type": "string"
+                  },
+                  "active_directory": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "install_date": {
+                    "type": "integer"
+                  },
+                  "endpoint_version": {
+                    "type": "string"
+                  },
+                  "is_isolated": {
+                    "type": "string"
+                  },
+                  "isolated_date": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "group_name": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "operational_status": {
+                    "type": "string"
+                  },
+                  "operational_status_description": {
+                    "type": "string"
+                  },
+                  "scan_status": {
+                    "type": "string"
+                  },
+                  "content_release_timestamp": {
+                    "type": "integer"
+                  },
+                  "last_content_update_time": {
+                    "type": "integer"
+                  },
+                  "content_status": {
+                    "type": "string"
+                  },
+                  "operating_system": {
+                    "type": "string"
+                  },
+                  "mac_address": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "assigned_prevention_policy": {
+                    "type": "string"
+                  },
+                  "assigned_extensions_policy": {
+                    "type": "string"
+                  },
+                  "cloud_provider": {
+                    "type": "string"
+                  },
+                  "cloud_region": {
+                    "type": "string"
+                  },
+                  "cloud_provider_account_id": {
+                    "type": "string"
+                  },
+                  "cloud_instance_id": {
+                    "type": "string"
+                  },
+                  "cloud_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "string"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "indicators": {
+    "route": "/public_api/v1/indicators/get",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/iocs",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "required": [
+        "request_data"
+      ],
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "extended_view": {
+              "type": "boolean"
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "indicator",
+                      "type",
+                      "severity",
+                      "expiration_date",
+                      "default_expiration_enabled",
+                      "comment",
+                      "reputation",
+                      "reliability"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "EQ",
+                      "NEQ",
+                      "IN",
+                      "GTE",
+                      "LTE"
+                    ]
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {}
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "items": {}
+                  }
+                }
+              }
+            },
+            "search_from": {
+              "type": "integer"
+            },
+            "search_to": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "objects_count": {
+          "type": "integer"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "integer"
+              },
+              "indicator": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "expiration_date": {
+                "type": "integer"
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "objects_type": {
+          "type": "string"
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "string"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "xql_start": {
+    "route": "/public_api/v1/xql/start_xql_query",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/xql-query",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "tenants": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "timeframe": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                },
+                "relativeTime": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      "required": [
+        "request_data"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "string"
+        }
+      }
+    },
+    "components": {}
+  },
+  "xql_results": {
+    "route": "/public_api/v1/xql/get_query_results",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/xql-query",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "query_id": {
+              "type": "string"
+            },
+            "pending_flag": {
+              "type": "boolean"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          "required": [
+            "query_id"
+          ]
+        }
+      },
+      "required": [
+        "request_data"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "number_of_results": {
+              "type": "integer"
+            },
+            "query_cost": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "remaining_quota": {
+              "type": "number"
+            },
+            "results": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "event_id": {
+                        "type": "string"
+                      },
+                      "agent_version": {
+                        "type": "string"
+                      },
+                      "_product": {
+                        "type": "string"
+                      },
+                      "_time": {
+                        "type": "integer"
+                      },
+                      "_vendor": {
+                        "type": "string"
+                      },
+                      "insert_timestamp": {
+                        "type": "integer"
+                      },
+                      "agent_os_type": {
+                        "type": "string"
+                      },
+                      "event_type": {
+                        "type": "string"
+                      },
+                      "event_sub_type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "string"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "quota": {
+    "route": "/public_api/v1/xql/get_quota",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/cortex-platform/xql-query",
+    "version": "Cortex XSIAM 3.6",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object"
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "license_quota": {
+              "type": "integer"
+            },
+            "additional_purchased_quota": {
+              "type": "integer"
+            },
+            "used_quota": {
+              "type": "number"
+            },
+            "eval_quota": {
+              "type": "integer"
+            },
+            "total_daily_running_queries": {
+              "type": "integer"
+            },
+            "total_daily_concurrent_rejected_queries": {
+              "type": "integer"
+            },
+            "current_concurrent_active_queries": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "current_concurrent_active_queries_count": {
+              "type": "integer"
+            },
+            "max_daily_concurrent_active_query_count": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "err_code": {
+              "type": "string"
+            },
+            "err_msg": {
+              "type": "string"
+            },
+            "err_extra": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "route": "/public_api/v1/issue/search",
+    "method": "POST",
+    "source": "https://cortex-docs.paloaltonetworks.com/xsiam-api/issues-apis/issues",
+    "version": "Cortex XSIAM 3.5",
+    "reviewed_at": "2026-11-29",
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_data": {
+          "type": "object",
+          "properties": {
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "id",
+                      "external_id",
+                      "detection.method",
+                      "issue_domain",
+                      "severity",
+                      "_insert_time",
+                      "last_modified",
+                      "status.progress",
+                      "assigned_to",
+                      "assigned_to_pretty",
+                      "observation_time",
+                      "category",
+                      "detection.rule_id",
+                      "asset_ids",
+                      "asset_names",
+                      "asset_classes",
+                      "asset_group_ids",
+                      "asset_categories",
+                      "asset_regions",
+                      "asset_providers",
+                      "asset_accounts",
+                      "asset_types",
+                      "asset_external_provider_ids",
+                      "asset_cloud_account_names",
+                      "xdm.compliance.standard_id",
+                      "xdm.compliance.category_id",
+                      "xdm.compliance.control_id",
+                      "xdm.policy_id",
+                      "asset_group_names",
+                      "asset_tags",
+                      "xdm.resolution_sla",
+                      "xdm.resolution_timer"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "gte",
+                      "lte",
+                      "gt",
+                      "lt"
+                    ]
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "search_from": {
+              "type": "integer",
+              "default": 0
+            },
+            "search_to": {
+              "type": "integer",
+              "default": 100
+            },
+            "sort": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "id",
+                    "severity",
+                    "observation_time",
+                    "xdm.resolution_sla",
+                    "xdm.resolution_timer"
+                  ]
+                },
+                "keyword": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              }
+            },
+            "include_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "normalized_fields",
+                  "custom_fields"
+                ]
+              },
+              "default": []
+            },
+            "include_evidences": {
+              "type": "boolean",
+              "default": false
+            },
+            "include_actions": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "object",
+          "properties": {
+            "TOTAL_COUNT": {
+              "type": "integer"
+            },
+            "FILTER_COUNT": {
+              "type": "integer"
+            },
+            "DATA": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Issue"
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Issue": {
+          "type": "object",
+          "properties": {
+            "_insert_time": {
+              "type": "integer",
+              "format": "int64",
+              "nullable": true
+            },
+            "external_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "observation_time": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "domain": {
+              "type": "string",
+              "enum": [
+                "Security",
+                "Health",
+                "Hunting",
+                "IT",
+                "Posture"
+              ]
+            },
+            "detection.method": {
+              "type": "string",
+              "enum": [
+                "TRAPS",
+                "MAGNIFIER",
+                "ANALYTICS_BIOC",
+                "FW",
+                "BIOC",
+                "IOC",
+                "THREAT_INTELLIGENCE",
+                "MTH",
+                "CORRELATION",
+                "PRISMA_CLOUD",
+                "PRISMA_CLOUD_COMPUTE",
+                "XPANSE",
+                "IOT",
+                "CREATE_ALERT_PUBLIC_API",
+                "HEALTH",
+                "EMAIL_ATTACHMENT",
+                "ATTACK_PATH",
+                "POSTURE_POLICY",
+                "CAS_DRIFT_SCANNER",
+                "CLOUD_NETWORK_ANALYZER",
+                "CAS_IAC_SCANNER",
+                "CAS_SECRET_SCANNER",
+                "CAS_CI_CD_RISK_SCANNER",
+                "CLI_SCANNER",
+                "CIEM_SCANNER",
+                "API_TRAFFIC_MONITOR",
+                "API_POSTURE_SCANNER",
+                "AGENTLESS_DISK_SCANNER",
+                "KUBERNETES_SCANNER",
+                "COMPUTE_POLICY",
+                "CSPM_SCANNER",
+                "CAS_CVE_SCANNER",
+                "CAS_LICENSE_SCANNER",
+                "SECRETS_SCANNER",
+                "CAS_SAST_SCANNER",
+                "DATA_POLICY",
+                "CAS_OPERATIONAL_RISK_SCANNER",
+                "VULNERABILITY_POLICY",
+                "AISPM_RULE_ENGINE",
+                "DLP",
+                "MIRRORING",
+                "AURL",
+                "USER_REPORTED_PHISHING",
+                "GRAPH_ENGINE"
+              ]
+            },
+            "detection.rule_id": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "CONFIGURATION",
+                "VULNERABILITY",
+                "MALWARE",
+                "IDENTITY",
+                "NETWORK",
+                "DATA_LOSS",
+                "COMPLIANCE",
+                "RUNTIME",
+                "SECRETS",
+                "IAC",
+                "CI_CD_RISKS",
+                "DRIFT",
+                "API_SECURITY",
+                "POSTURE",
+                "COMPUTE",
+                "LICENSE",
+                "OPERATIONAL_RISK",
+                "AI_SECURITY"
+              ]
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_group_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "asset_group_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_classes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Compute",
+                  "Data",
+                  "Network",
+                  "Identity",
+                  "Security",
+                  "Management",
+                  "Application",
+                  "IoT",
+                  "Other"
+                ]
+              }
+            },
+            "asset_categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Storage Bucket",
+                  "Virtual Machine",
+                  "Database Instance",
+                  "Container",
+                  "Serverless Function",
+                  "Load Balancer",
+                  "Firewall",
+                  "VPN Gateway",
+                  "IAM Role",
+                  "IAM User",
+                  "IAM Group",
+                  "IAM Policy",
+                  "Service Account",
+                  "Kubernetes Cluster",
+                  "Kubernetes Pod",
+                  "Kubernetes Node",
+                  "Network Interface",
+                  "Subnet",
+                  "VPC",
+                  "Security Group",
+                  "DNS Zone",
+                  "Certificate",
+                  "Key Vault",
+                  "Disk",
+                  "Snapshot",
+                  "Image",
+                  "Queue",
+                  "Topic",
+                  "API Gateway",
+                  "CDN",
+                  "Other"
+                ]
+              }
+            },
+            "asset_regions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_providers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "AWS",
+                  "Azure",
+                  "GCP",
+                  "Oracle Cloud",
+                  "IBM Cloud",
+                  "Alibaba Cloud",
+                  "Other"
+                ]
+              }
+            },
+            "asset_accounts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mitre_tactics": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mitre_techniques": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string"
+            },
+            "remediation": {
+              "type": "string"
+            },
+            "extended_description": {
+              "type": "string"
+            },
+            "impact": {
+              "type": "string"
+            },
+            "id": {
+              "type": "integer"
+            },
+            "last_update_timestamp": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "is_excluded": {
+              "type": "boolean"
+            },
+            "is_starred": {
+              "type": "boolean"
+            },
+            "assigned_to": {
+              "type": "string"
+            },
+            "assigned_to_pretty": {
+              "type": "string"
+            },
+            "status.progress": {
+              "type": "string",
+              "enum": [
+                "New",
+                "In Progress",
+                "Resolved"
+              ]
+            },
+            "status.resolution_reason": {
+              "type": "string",
+              "enum": [
+                "RESOLVED_THREAT_HANDLED",
+                "RESOLVED_KNOWN_ISSUE",
+                "RESOLVED_DUPLICATE",
+                "RESOLVED_FALSE_POSITIVE",
+                "RESOLVED_OTHER",
+                "RESOLVED_TRUE_POSITIVE",
+                "RESOLVED_SECURITY_TESTING",
+                "RESOLVED_RISK_ACCEPTED",
+                "RESOLVED_FIXED",
+                "RESOLVED_DISMISSED",
+                "RESOLVED_AUTO_RESOLVE"
+              ],
+              "nullable": true
+            },
+            "status.resolution_comment": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "INFO",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+              ]
+            },
+            "resolution_status_modified_ts": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "case_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "initial_evidence": {
+              "type": "string"
+            },
+            "is_excepted": {
+              "type": "boolean"
+            },
+            "exception_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "exception_expiration": {
+              "type": "integer",
+              "format": "int64",
+              "nullable": true
+            },
+            "agentic_response_status": {
+              "type": "string",
+              "nullable": true
+            },
+            "agentic_assistant_id": {
+              "type": "string",
+              "nullable": true
+            },
+            "agentic_response_conversation_id": {
+              "type": "string",
+              "nullable": true
+            },
+            "action_status": {
+              "type": "string"
+            },
+            "asset_external_provider_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "asset_cloud_account_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "normalized_fields": {
+              "$ref": "#/components/schemas/NormalizedFields"
+            },
+            "custom_fields": {
+              "type": "object"
+            }
+          }
+        },
+        "NormalizedFields": {
+          "type": "object",
+          "properties": {
+            "xdm.source.location.country": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.ipv4": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.host.ipv4_addresses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.identity.username": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.process.causality_id": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.process.command_line": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.process.executable.filename": {
+              "type": "string"
+            },
+            "xdm.source.process.name": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.process.executable.path": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.process.executable.sha256": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.source.host.hostname": {
+              "type": "string"
+            },
+            "xdm.source.host.os_family": {
+              "type": "string"
+            },
+            "xdm.source.agent.identifier": {
+              "type": "string"
+            },
+            "xdm.source.agent.installation_id": {
+              "type": "string"
+            },
+            "xdm.source.host.fqdn": {
+              "type": "string"
+            },
+            "xdm.source.process.executable.signature_status": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.file.filename": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.module.filename": {
+              "type": "string"
+            },
+            "xdm.target.file.sha256": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.module.sha256": {
+              "type": "string"
+            },
+            "xdm.target.process.command_line": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.process.executable.sha256": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.process.executable.signature_status": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.process.executable.signer": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.process.executable.path": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.ipv4": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.host.ipv4_addresses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.host.ipv6_addresses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.ipv6": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.port": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "xdm.target.location.country": {
+              "type": "string"
+            },
+            "xdm.target.host.hostname": {
+              "type": "string"
+            },
+            "xdm.target.identity.username": {
+              "type": "string"
+            },
+            "xdm.target.url": {
+              "type": "string"
+            },
+            "xdm.target.process.executable.filename": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.process.name": {
+              "type": "string"
+            },
+            "xdm.target.agent.identifier": {
+              "type": "string"
+            },
+            "xdm.target.registry.value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.registry.data": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.target.registry.key": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.email.attachment.sha256": {
+              "type": "string"
+            },
+            "xdm.email.attachment.filename": {
+              "type": "string"
+            },
+            "xdm.email.sender": {
+              "type": "string"
+            },
+            "xdm.event.type": {
+              "type": "string"
+            },
+            "xdm.cloud.provider": {
+              "type": "string"
+            },
+            "xdm.cloud.project": {
+              "type": "string"
+            },
+            "xdm.cloud.project_id": {
+              "type": "string"
+            },
+            "xdm.cloud.region": {
+              "type": "string"
+            },
+            "xdm.cloud.function.id": {
+              "type": "string"
+            },
+            "xdm.cloud.function.name": {
+              "type": "string"
+            },
+            "xdm.cloud.function.version": {
+              "type": "string"
+            },
+            "xdm.cloud.function.request_id": {
+              "type": "string"
+            },
+            "xdm.cloud.function.runtime": {
+              "type": "string"
+            },
+            "xdm.observer.unique_identifier": {
+              "type": "string"
+            },
+            "xdm.observer.type": {
+              "type": "string"
+            },
+            "xdm.observer.sub_type": {
+              "type": "string"
+            },
+            "xdm.observer.name": {
+              "type": "string"
+            },
+            "xdm.vulnerability.cve_id": {
+              "type": "string"
+            },
+            "xdm.vulnerability.severity": {
+              "type": "string",
+              "enum": [
+                "INFO",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+              ]
+            },
+            "xdm.vulnerability.fix_versions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.vulnerability.cve_risk_factors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.vulnerability.cvss_score": {
+              "type": "number",
+              "format": "float"
+            },
+            "xdm.vulnerability.cvss_vector": {
+              "type": "string"
+            },
+            "xdm.software_package.version": {
+              "type": "string"
+            },
+            "xdm.software_package.purl": {
+              "type": "string"
+            },
+            "xdm.software_package.layer_id": {
+              "type": "string"
+            },
+            "xdm.software_package.type": {
+              "type": "string"
+            },
+            "xdm.software_package.installation_type": {
+              "type": "string"
+            },
+            "xdm.software_package.package_manager": {
+              "type": "string"
+            },
+            "xdm.software_package.dependency_type": {
+              "type": "string"
+            },
+            "xdm.software_package.language": {
+              "type": "string"
+            },
+            "xdm.malware.verdict": {
+              "type": "string"
+            },
+            "xdm.malware.virus_total_link": {
+              "type": "string"
+            },
+            "xdm.malware.layer_id": {
+              "type": "string"
+            },
+            "xdm.secret.secret_type": {
+              "type": "string"
+            },
+            "xdm.secret.unique_identifier": {
+              "type": "string"
+            },
+            "xdm.secret.snippet": {
+              "type": "string"
+            },
+            "xdm.secret.layer_id": {
+              "type": "string"
+            },
+            "xdm.file.filename": {
+              "type": "string"
+            },
+            "xdm.file.path": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.file.sha256": {
+              "type": "string"
+            },
+            "xdm.file.size": {
+              "type": "integer"
+            },
+            "xdm.file.last_modified": {
+              "type": "integer"
+            },
+            "xdm.file.metadata_change_time": {
+              "type": "integer"
+            },
+            "xdm.file.owner_id": {
+              "type": "string"
+            },
+            "xdm.file.owner_name": {
+              "type": "string"
+            },
+            "xdm.file.group_id": {
+              "type": "string"
+            },
+            "xdm.file.group_name": {
+              "type": "string"
+            },
+            "xdm.file.permissions.owner": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.file.permissions.group": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.file.permissions.others": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "xdm.file.position.start.line": {
+              "type": "integer"
+            },
+            "xdm.file.position.start.character": {
+              "type": "integer"
+            },
+            "xdm.file.position.end.line": {
+              "type": "integer"
+            },
+            "xdm.file.position.end.character": {
+              "type": "integer"
+            },
+            "xdm.url": {
+              "type": "string"
+            },
+            "xdm.domain": {
+              "type": "string"
+            },
+            "xdm.application_protocol": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "responses": {
+        "BadRequest": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Unauthorized": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "InternalError": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Authentication and sessions
+
+Native Tk dialog receives API Key ID, key, API origin and explicit Standard/Advanced selection. Secrets never pass MCP/chat/CLI parameters. No loopback HTTP listener exists. Passwords and OTPs are never collected.
+
+Standard sends x-xdr-auth-id plus Authorization key. Advanced generates fresh 64-character secure random alphanumeric nonce and UTC timestamp in milliseconds, then SHA-256 of UTF-8 concatenation key + nonce + timestamp; lowercase hexadecimal digest in Authorization. This follows the official example's whole-second timestamp multiplied by 1000. No HMAC and no silent mode downgrade.
+
+API login succeeds only after JSON quota read passes schema validation at the explicitly confirmed API origin. Remote tenant ID is not available from this read; evidence is the operator-bound tenant origin, successful authenticated response and schema. Do not claim a remote-ID match. Different registered origin is rejected. Failed validation leaves previous credential untouched.
+
+Encrypted sessions expire locally after eight hours. Server 401, 402, 403, redirects and non-JSON login pages are distinct from network/schema errors. The server does not reliably distinguish expired/revoked keys, invalid signatures and clock skew in a generic 401: this release reports invalid_credentials without inventing a more specific cause. Check key lifecycle and UTC clock in the console.
+
+Browser opens a fresh dedicated Playwright context for manual SSO/MFA. No personal profile is accessed, no session state is exported to the agent, and no HAR is saved. For explicitly reviewed tenant profiles, a passive verifier is attached before navigation: it recognizes only the console's own same-origin GET /api/jwt/ identity response, checks HTTP status/content type/schema, saves dedicated-browser state encrypted in the OS-vault-backed store, and then automatically closes both browser and native dialog. A redirect, URL change or dashboard HTML alone is insufficient. This route/schema was observed during an authorized login on 2026-11-29; customer values are not included in source. Profiles without a reviewed verifier continue to require review. Timeout/cancellation never overwrite API sessions. Native Browser login waits up to 300 seconds; its result reports session_persisted=true only after the encrypted write succeeds. Fresh MCP processes have verified session reuse for the reviewed operations listed in [Web adapter](web-adapter.md).
+
+Source: [XSIAM authentication](https://cortex-docs.paloaltonetworks.com/xsiam-api/make-your-first-api-call), [key setup](https://cortex-docs.paloaltonetworks.com/xsiam-api/create-a-new-api-key).
