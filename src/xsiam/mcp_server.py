@@ -1,5 +1,7 @@
 """Thin FastMCP STDIO adapter over shared core."""
 import inspect
+from functools import partial
+import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations, CallToolResult, TextContent
 from pydantic import ValidationError
@@ -38,9 +40,16 @@ def create_server(client=None):
     client = client or XSIAMClient()
     for operation, (model, description) in SPECS.items():
         def make_callable(op, input_model):
-            def call(**kwargs) -> Result:
+            def execute(kwargs):
                 validated = input_model.model_validate(kwargs)
                 return Result.model_validate(client.call(op, **validated.model_dump(exclude_none=True)))
+            if op == "login":
+                async def call(**kwargs) -> Result:
+                    # Keep status and other MCP requests responsive during manual MFA.
+                    return await anyio.to_thread.run_sync(partial(execute, kwargs))
+            else:
+                def call(**kwargs) -> Result:
+                    return execute(kwargs)
             params = []
             annotations = {"return": Result}
             for name, field in input_model.model_fields.items():
@@ -54,7 +63,8 @@ def create_server(client=None):
             call.__annotations__ = annotations
             call.__name__ = "XSIAM_" + op
             return call
-        local_mutation = operation in {"register_tenant", "login", "logout", "search_xql", "hunt_ioc"}
+        # Dataset access probes can also create XQL jobs and consume quota.
+        local_mutation = operation in {"register_tenant", "login", "logout", "search_xql", "hunt_ioc", "list_datasets"}
         server.add_tool(make_callable(operation, model), name="XSIAM_" + operation,
                         description=description, annotations=ToolAnnotations(readOnlyHint=not local_mutation, destructiveHint=False, openWorldHint=operation not in {"list_tenants", "status", "register_tenant", "logout", "check_xql", "get_dataset_schema"}))
     return server

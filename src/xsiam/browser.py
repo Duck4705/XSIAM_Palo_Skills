@@ -85,7 +85,10 @@ def manual_login(console_url, timeout_seconds=120, cancelled=None, factory=None,
                             return result
                     # Do not read passwords, OTPs, cookies, or infer success from URL/HTML.
                     page.wait_for_timeout(200)
-                raise Error("login_timeout", "Manual login window expired; no reviewed web read verifier is configured")
+                message = ("Manual login window expired before an authenticated read was verified"
+                           if verifier is not None else
+                           "Manual login window expired; no reviewed web read verifier is configured")
+                raise Error("login_timeout", message)
             finally:
                 browser.close()
     except Error:

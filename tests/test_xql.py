@@ -5,6 +5,79 @@ from xsiam.xql import validate_query,timeframe
 from xsiam.client import XSIAMClient
 
 
+def test_slow_submit_returns_pending_id_without_tiny_timeout_poll(store, monkeypatch):
+    from xsiam.xql import XQLEngine
+    clock=[0]
+    monkeypatch.setattr("xsiam.xql.time.monotonic", lambda: clock[0])
+    class Adapter:
+        name="public_api"
+        def read(self, operation, *args, **kwargs):
+            assert operation=="xql_start", "Do not poll after the budget was consumed"
+            clock[0]=2
+            return {"reply":"slow-query"}
+    result=XQLEngine(store,"alpha",Adapter()).search("dataset=sample_events",timeout_seconds=1)
+    assert result["status"]=="query_pending" and result["timed_out"]
+    assert result["query_id"]=="slow-query"
+    assert store.get("queries","alpha","__active__")=={"query_id":"slow-query"}
+    assert store.get("queries","alpha","slow-query")["adapter"]=="public_api"
+
+
+def test_submit_timeout_preserves_ambiguous_job_reservation(store):
+    from xsiam.xql import XQLEngine
+    class Adapter:
+        name="web_session"
+        def read(self, *args, **kwargs):
+            raise Error("query_timeout", "Request completion unknown")
+    with pytest.raises(Error) as error:
+        XQLEngine(store,"alpha",Adapter()).search("dataset=sample_events")
+    assert error.value.code=="query_timeout"
+    assert store.get("queries","alpha","__active__")["state"]=="submitting"
+
+
+@pytest.mark.parametrize("copies", [0,1,2])
+def test_reconciliation_requires_one_exact_job_and_preserves_reservation(store,copies):
+    from xsiam.xql import XQLEngine
+    from xsiam.web_xql import normalize,request_for
+    stamp=1797049781000
+    query="dataset=sample_events | limit 10"
+    active={"state":"submitting","created_at":stamp/1000}
+    store.put("queries","alpha","__active__",active)
+    class Adapter:
+        name="web_session"
+        def read(self,operation,body,**kwargs):
+            assert operation=="xql_history"
+            _,payload=request_for(operation,body,store,"alpha")
+            assert payload["filter_data"]["filter"]["OR"][0]["SEARCH_VALUE"]==query+" | limit 10"
+            row={"EXECUTION_ID":"recovered-id","EXECUTION_TIMESTAMP":stamp,"STATUS":"STATUS_040_OK",
+                 "QUERY_SYNTAX":query+" | limit 10","TIMEFRAME_DURATION_SECS":3600}
+            return normalize(operation,{"reply":{"DATA":[row]*copies}},body)
+    result=XQLEngine(store,"alpha",Adapter()).reconcile_submission(query,limit=10)
+    assert result["reservation_preserved"]
+    if copies==1:
+        assert result["query_id"]=="recovered-id"
+        assert store.get("queries","alpha","__active__")=={"query_id":"recovered-id"}
+    else:
+        assert result["status"]=="unresolved"
+        assert store.get("queries","alpha","__active__")==active
+
+
+def test_history_ignored_filter_is_rejected():
+    from xsiam.web_xql import normalize
+    body={"request_data":{"query":"dataset=sample_events"}}
+    row={"EXECUTION_ID":"other","EXECUTION_TIMESTAMP":1797049781000,"STATUS":"STATUS_040_OK","QUERY_SYNTAX":"dataset=other"}
+    with pytest.raises(Error) as error:
+        normalize("xql_history",{"reply":{"DATA":[row]}},body)
+    assert error.value.code=="tenant_mismatch"
+
+
+@pytest.mark.parametrize("query_id", [None,42,""])
+def test_history_requires_valid_string_execution_id(query_id):
+    from xsiam.web_xql import normalize
+    body={"request_data":{"query":"dataset=sample_events"}}
+    row={"EXECUTION_ID":query_id,"EXECUTION_TIMESTAMP":1797049781000,"STATUS":"STATUS_040_OK","QUERY_SYNTAX":"dataset=sample_events"}
+    with pytest.raises(Error):normalize("xql_history",{"reply":{"DATA":[row]}},body)
+
+
 @pytest.mark.parametrize("query", ["dataset=sample_events | dataset create x", "dataset=sample_events;delete", "dataset=sample_events // comment", "dataset=sample_events | filter sample_ip = run()", "dataset=sample_events | join (dataset=other)", "dataset=sample_events | limit 1001", "dataset=sample_events || limit 1", "dataset=sample_events | filter sample_ip = \"x\" or", "dataset=sample_events | config timeframe=9999"])
 def test_fail_closed_grammar(store,query):
     with pytest.raises(Error):

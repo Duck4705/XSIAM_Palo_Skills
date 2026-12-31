@@ -141,6 +141,10 @@ class XQLEngine:
             raise Error("quota_exceeded", "Another process holds this tenant query budget") from None
         delay = 0.25
         while True:
+            if time.monotonic() >= deadline:
+                return {"status": "query_pending", "query_id": query_id, "datasets": [dataset],
+                        "language": "xql", "time_range": window, "timed_out": True,
+                        "warnings": ["Polling budget exhausted; poll this query ID without resubmitting"]}
             result = self.results(query_id, limit, min(30, max(0.1, deadline-time.monotonic())))
             if result.get("status", "success") != "query_pending" or time.monotonic() >= deadline:
                 return result
@@ -150,6 +154,41 @@ class XQLEngine:
     def release(self):
         with self.store.db() as db:
             db.execute("DELETE FROM queries WHERE tenant=? AND id='__active__'", (self.tenant,))
+
+    def reconcile_submission(self, query, limit=100):
+        """Recover an ambiguous Web submission only from exact server-side evidence.
+
+        This does not submit, cancel, or delete a remote job. Normal result polling
+        must still confirm completion before the tenant reservation is released.
+        """
+        if getattr(self.adapter,"name",None)!="web_session":
+            raise Error("unsupported_capability","Query history reconciliation requires the Web adapter")
+        if type(limit) is not int or not 1<=limit<=1000:
+            raise Error("invalid_input","Limit must be 1..1000")
+        dataset=validate_query(query,self.store,self.tenant)
+        active=self.store.get("queries",self.tenant,"__active__")
+        if not active or active.get("state")!="submitting":
+            raise Error("invalid_input","No ambiguous submission requires reconciliation")
+        rows=self.adapter.read("xql_history",{"request_data":{"query":query+f" | limit {limit}"}},timeout=30)["reply"]
+        matches=[r for r in rows if abs(r["EXECUTION_TIMESTAMP"]/1000-active["created_at"])<=60]
+        if len(matches)!=1:
+            return {"status":"unresolved","matching_jobs":len(matches),"reservation_preserved":True}
+        row=matches[0];duration=row.get("TIMEFRAME_DURATION_SECS");stamp=row["EXECUTION_TIMESTAMP"]
+        if type(duration) is not int or not 0<duration<=MAX_RANGE_DAYS*86400:
+            raise Error("api_schema_changed","Missing bounded query history timeframe")
+        query_id=row["EXECUTION_ID"]
+        info={"adapter":"web_session","dataset":dataset,"timeframe":{"from":stamp-duration*1000,"to":stamp},
+              "created_at":stamp/1000,"recovered_from":"query_history"}
+        with FileLock(str(self.store.root/(self.tenant+"-query.lock")),timeout=10):
+            if self.store.get("queries",self.tenant,"__active__")!=active:
+                raise Error("quota_exceeded","Query reservation changed during reconciliation")
+            existing=self.store.get("queries",self.tenant,query_id)
+            if existing and (existing.get("adapter")!="web_session" or existing.get("dataset")!=dataset):
+                raise Error("tenant_mismatch","Recovered query conflicts with its existing binding")
+            with self.store.db() as db:
+                db.execute("INSERT OR REPLACE INTO queries VALUES(?,?,?)",(self.tenant,query_id,json.dumps(info)))
+                db.execute("INSERT OR REPLACE INTO queries VALUES(?,?,?)",(self.tenant,"__active__",json.dumps({"query_id":query_id})))
+        return {"status":"recovered","query_id":query_id,"server_status":row["STATUS"],"reservation_preserved":True}
 
     def results(self, query_id, limit=100, timeout=30):
         if not 1 <= limit <= 1000 or query_id == "__active__":

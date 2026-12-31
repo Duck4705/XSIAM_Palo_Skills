@@ -49,9 +49,9 @@ def main(argv=None):
                 kwargs["type"] = int
             if field_name=="check_access":
                 kwargs["action"]="store_true"
-            if field_name=="dataset_names":
+            if field_name in {"dataset_names", "exclude_categories", "exclude_detection_methods", "exclude_statuses"}:
                 kwargs["type"]=json.loads
-                kwargs["help"]='JSON array of exact dataset names'
+                kwargs["help"]='JSON array of exact values'
             if field_name == "iocs":
                 kwargs["type"] = json.loads
                 kwargs["help"] = 'JSON list, e.g. [{"type":"ipv4","value":"203.0.113.10"}]'

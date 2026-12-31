@@ -6,4 +6,6 @@ Do not apply the Python 3.12 lock on Python 3.10. pip download with `--python-ve
 
 Build: `python -m build --wheel`. Installed wheel includes xsiam/contracts.json and both entrypoints. Agent Skill, docs and tests are distributed in the source repository; wheel installation alone does not install the Skill. Ownership/license remains pending confirmation; no MIT grant has been assigned.
 
+Build releases from a clean checkout or archive any existing `build/` directory before building. Changing the package name does not remove modules left in setuptools' `build/lib`; an incremental wheel can otherwise include obsolete packages. Inspect the finished wheel: Python modules must be under `xsiam/`, with only the current distribution's `.dist-info` metadata alongside them. The 2026-12-12 review rebuilt and checked this layout after archiving stale build and distribution artifacts.
+
 Initial wheel was installed offline with --no-deps into a new virtualenv; the complete locked dependencies were then installed there, followed by pip check and CLI verification. This avoided a Windows permission difference when the elevated pip process attempted to read a wheel produced inside the sandbox. No sharing of the editable package's site-packages was used.

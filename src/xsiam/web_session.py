@@ -9,9 +9,11 @@ from .models import now
 from .security import origin
 from .web_login import tenant_verifier, SESSION_READ_HEADERS
 
-WEB_ROUTES={"health":("GET","/api/jwt/"),"datasets":("POST","/api/webapp/xql/get_available_datasets")}
+WEB_ROUTES={"health":("GET","/api/jwt/"),"datasets":("POST","/api/webapp/xql/get_available_datasets"),
+            "schema_catalog":("POST","/api/webapp/xql/get_intellisense_values/2")}
 WEB_ROUTES.update({op:("POST","/api/webapp/get_data") for op in ("issues","cases","endpoint","assets","asset")})
 WEB_ROUTES.update({"xql_start":("POST","/api/webapp/xql/start_investigation"),
+                   "xql_history":("POST","/api/webapp/get_query_history_no_counters/"),
                    "xql_status":("POST","/api/webapp/get_single_execution_data"),
                    "xql_rows":("POST","/api/webapp/get_view_def")})
 WEB_ROUTES["indicators"]=("POST","/api/xti/v1/get_data")
@@ -55,6 +57,11 @@ class WebReadClient:
         elif operation.startswith("xql_"):
             from .web_xql import request_for
             query,payload=request_for(operation,body,self.store,self.tenant_id)
+        elif operation=="schema_catalog":
+            if body not in (None,{}, {"request_data":{}}):
+                raise Error("invalid_input","Schema catalog read takes no caller payload")
+            payload={"isBioc":False,"isIngestion":False,"isStreamPipelineFilter":False,"tenants":None,
+                     "isRealTimeCorrelation":False,"modelingRules":False,"isDatasetSbac":False}
         elif body not in (None,{}, {"request_data":{}}):
             raise Error("invalid_input","This reviewed Web read takes no payload")
         verifier=tenant_verifier(self.store,self.tenant_id)
@@ -101,6 +108,12 @@ class WebReadClient:
                             status=200,headers=response.headers,body=lambda:bytes(payload)))
                         if verifier(None) is None:raise Error("session_validation_failed","Authenticated read could not be verified")
                         output={"authenticated":True,"session_read_verified":True,"verified_at":now()}
+                    elif operation=="schema_catalog":
+                        catalog=json.loads(payload)["reply"]
+                        if (not isinstance(catalog,dict) or not isinstance(catalog.get("dataset"),dict)
+                                or not isinstance(catalog.get("columns"),dict)):
+                            raise Error("api_schema_changed","Invalid reviewed intellisense catalog")
+                        output={"reply":catalog}
                     elif operation=="datasets":
                         items=json.loads(payload)["reply"]["DATA"]
                         if not isinstance(items,list) or any(not isinstance(item,dict) for item in items):
@@ -129,6 +142,9 @@ class WebReadClient:
         except (ValueError,KeyError,TypeError):
             error_code="api_schema_changed"
             raise Error(error_code,"Web response does not match the reviewed schema") from None
+        except httpx.TimeoutException:
+            error_code="query_timeout"
+            raise Error(error_code,"Authenticated Web read timed out; request completion is unknown") from None
         except httpx.HTTPError:
             error_code="network_unreachable"
             raise Error(error_code,"Authenticated Web read could not reach the tenant") from None

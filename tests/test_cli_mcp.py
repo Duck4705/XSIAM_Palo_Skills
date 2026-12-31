@@ -9,6 +9,25 @@ from mcp.client.stdio import stdio_client
 from xsiam.tool_specs import SPECS
 
 
+def test_cli_issue_exclusions_accept_json_arrays(monkeypatch, capsys):
+    from xsiam import cli as module
+    from xsiam.models import Result
+    captured = {}
+    class Client:
+        def call(self, operation, **kwargs):
+            captured.update(kwargs)
+            return Result(operation=operation).model_dump()
+    monkeypatch.setattr(module, "XSIAMClient", Client)
+    assert module.main(["list-issues", "--tenant", "alpha",
+                        "--exclude-categories", '["IP"]',
+                        "--exclude-detection-methods", '["PAN NGFW","Vulnerability Policy"]',
+                        "--exclude-statuses", '["Resolved"]']) == 0
+    assert captured["exclude_categories"] == ["IP"]
+    assert captured["exclude_detection_methods"] == ["PAN NGFW", "Vulnerability Policy"]
+    assert captured["exclude_statuses"] == ["Resolved"]
+    assert json.loads(capsys.readouterr().out)["status"] == "success"
+
+
 def cli(tmp_path, *args):
     env = {**os.environ, "XSIAM_HOME": str(tmp_path)}
     exe = Path(sys.executable).parent / ("xsiam.exe" if os.name == "nt" else "xsiam")
@@ -38,6 +57,9 @@ async def test_real_mcp_stdio_entrypoint(tmp_path):
             assert names=={"XSIAM_"+op for op in SPECS}
             assert all(t.outputSchema for t in listing.tools)
             assert all(t.inputSchema.get("additionalProperties") is False for t in listing.tools)
+            by_name = {tool.name: tool for tool in listing.tools}
+            assert by_name["XSIAM_list_datasets"].annotations.readOnlyHint is False
+            assert by_name["XSIAM_get_dataset_schema"].annotations.readOnlyHint is True
             registered=await session.call_tool("XSIAM_register_tenant",{"tenant_id":"sample","console_url":"https://console.example.com"})
             assert not registered.isError,str(registered)
             output=json.loads(registered.content[0].text)

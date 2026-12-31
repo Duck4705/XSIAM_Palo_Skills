@@ -20,6 +20,28 @@ tool_timeout_sec = 360
 
 Copy the entire `skills/xsiam-palo` folder to project `.agents/skills/xsiam-palo` or user `~/.agents/skills/xsiam-palo`. Invoke `$xsiam-palo`. openai.yaml declares the named MCP dependency without inventing a remote URL for a local STDIO server.
 
+### Project-local configuration and reload
+
+For a trusted project, put this table in `.codex/config.toml`, replacing the paths with this checkout's absolute paths:
+
+```toml
+[mcp_servers.XSIAM_Palo_Skills]
+command = 'C:/path/to/project/.venv/Scripts/python.exe'
+args = ["-m", "xsiam.mcp_server"]
+cwd = 'C:/path/to/project'
+enabled = true
+startup_timeout_sec = 20
+tool_timeout_sec = 360
+```
+
+This checkout's machine-specific `.codex/config.toml` is ignored by Git. It overrides the same named server's project settings without modifying unrelated user-level servers. Project `.codex/` configuration is loaded only for trusted projects; do not lower security settings to make it load. Keep secrets out of the config. The `cwd` and Python executable must point to the same checkout; update both if moving the project.
+
+Validate from the repository directory with `codex mcp get XSIAM_Palo_Skills --json`. This confirms effective configuration, not that an existing desktop connection restarted. `codex mcp add/remove` edits registration; it does not prove a running Python process imported new code. The currently installed CLI has no `codex mcp restart` command.
+
+After code/config changes, use the desktop client's MCP server Restart control when available; otherwise reconnect/reopen the client session. Verify a fresh MCP initialization discovers 21 `XSIAM_*` tools and call `XSIAM_list_tenants`/`XSIAM_status` directly. Never report reload success from config validation or a separate smoke-test process alone. `XSIAM_login` authenticates to XSIAM; `codex mcp login` is an MCP OAuth command and does not replace this server's native XSIAM chooser.
+
+Guide and example prompts: [AI guide](ai-guide.md). Official configuration behavior: [Codex config basics](https://learn.chatgpt.com/docs/config-file/config-basic), [MCP connection and restart](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) (reviewed 2026-12-12).
+
 ## Claude Code
 
 ```bash

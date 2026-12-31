@@ -17,6 +17,46 @@ def setup_session(store):
     return state
 
 
+@pytest.mark.parametrize("exception,expected", [
+    (httpx.ConnectTimeout, "query_timeout"),
+    (httpx.ReadTimeout, "query_timeout"),
+    (httpx.WriteTimeout, "query_timeout"),
+    (httpx.PoolTimeout, "query_timeout"),
+    (httpx.ConnectError, "network_unreachable"),
+])
+def test_web_timeout_is_distinct_from_connection_failure(store, exception, expected):
+    setup_session(store)
+    calls=[]
+    def respond(request):
+        calls.append(request)
+        raise exception("sensitive transport details", request=request)
+    result=XSIAMClient(store,httpx.MockTransport(respond)).call("health",tenant_id="alpha",backend="web_session")
+    assert result["error"]["code"]==expected
+    assert result["timed_out"] is (expected=="query_timeout")
+    assert len(calls)==1 and "sensitive transport details" not in str(result)
+    assert json.loads((store.root/"audit.jsonl").read_text().splitlines()[-1])["error_code"]==expected
+
+
+def test_schema_catalog_uses_reviewed_metadata_read_without_query_job(store):
+    from xsiam.web_session import WebReadClient
+    from xsiam.errors import Error
+    setup_session(store)
+    calls=[]
+    def respond(request):
+        calls.append(request)
+        assert request.url.path=="/api/webapp/xql/get_intellisense_values/2"
+        data=json.loads(request.content)
+        assert data=={"isBioc":False,"isIngestion":False,"isStreamPipelineFilter":False,"tenants":None,
+                      "isRealTimeCorrelation":False,"modelingRules":False,"isDatasetSbac":False}
+        return httpx.Response(200,json={"reply":{"dataset":{"example":{}},"columns":{}}})
+    output=WebReadClient(store,"alpha",httpx.MockTransport(respond)).read("schema_catalog")
+    assert output["reply"]["dataset"]=={"example":{}} and len(calls)==1
+    with pytest.raises(Error) as error:
+        WebReadClient(store,"alpha",httpx.MockTransport(respond)).read("schema_catalog",{"unreviewed":True})
+    assert error.value.code=="invalid_input"
+    assert len(calls)==1
+
+
 def test_web_session_encrypted_and_reused_by_another_store_instance(store):
     setup_session(store)
     assert b"synthetic-browser-session" not in (store.root/"state.sqlite3").read_bytes()

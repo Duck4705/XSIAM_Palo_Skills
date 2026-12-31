@@ -8,6 +8,8 @@ MCP STDIO mới discover đủ 21 tool và chạy live Issue/Case/Endpoint/Asset
 
 ## Cài đặt
 
+Kiểm tra trước khi đẩy source lên GitHub: [release review](docs/release-review.md).
+
 Python 3.10+ (cần Tk để mở hộp thoại login), OS credential store và Chromium Playwright:
 
 ```bash
@@ -51,6 +53,8 @@ xsiam-mcp
 `list-datasets` trả thêm `read_access` theo phiên hiện tại. Mặc định không tạo query; dùng `--check-access` và `--dataset-names '["verified_dataset"]'` để kiểm tra có giới hạn bằng schema đã xác minh. `unknown` không phải bị khóa; xem [dataset access checks](docs/tools.md#dataset-read-access-checks).
 
 ## Tích hợp Agent
+
+Đọc [guide cho AI và prompt mẫu](docs/ai-guide.md) trước khi sử dụng Skill. Guide phân biệt status local/health live, giữ lựa chọn đăng nhập, xử lý pending query và báo coverage.
 
 ```bash
 codex mcp add XSIAM_Palo_Skills -- xsiam-mcp

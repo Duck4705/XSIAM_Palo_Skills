@@ -11,6 +11,13 @@ from .xql import validate_query, validate_epoch_range
 
 def request_for(operation,body,store,tenant):
     data=(body or {}).get("request_data",{})
+    if operation=="xql_history":
+        if set(data)!={"query"} or not isinstance(data["query"],str):
+            raise Error("invalid_input","Exact query syntax is required for history reconciliation")
+        validate_query(data["query"],store,tenant)
+        # Read endpoint and equality-filter envelope observed in the local UI review.
+        # Restrict this internal recovery read to exact syntax, never all-user history.
+        return None,{"filter_data":{"filter":{"OR":[{"SEARCH_FIELD":"QUERY_SYNTAX","SEARCH_TYPE":"EQ","SEARCH_VALUE":data["query"]}]}}}
     if operation=="xql_start":
         if set(data)!={"query","tenants","timeframe"} or data["tenants"]!=[]:
             raise Error("invalid_input","One tenant and explicit query timeframe required")
@@ -34,6 +41,19 @@ def request_for(operation,body,store,tenant):
 
 
 def normalize(operation,data,body):
+    if operation=="xql_history":
+        try:rows=data["reply"]["DATA"]
+        except (KeyError,TypeError):raise Error("api_schema_changed","Missing query history rows") from None
+        if not isinstance(rows,list):raise Error("api_schema_changed","Invalid query history rows")
+        from .security import identifier
+        for row in rows:
+            if (not isinstance(row,dict) or type(row.get("EXECUTION_TIMESTAMP")) is not int
+                    or not isinstance(row.get("STATUS"),str) or not isinstance(row.get("EXECUTION_ID"),str)):
+                raise Error("api_schema_changed","Invalid query history identity or state")
+            identifier(row.get("EXECUTION_ID"))
+            if row.get("QUERY_SYNTAX")!=body["request_data"]["query"]:
+                raise Error("tenant_mismatch","Query history did not honor the exact syntax filter")
+        return {"reply":rows}
     if operation=="xql_start":
         from .security import identifier
         return {"reply":identifier(data["reply"])}

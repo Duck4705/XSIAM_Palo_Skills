@@ -4,6 +4,10 @@ import os
 import subprocess
 import sys
 import threading
+import tempfile
+import time
+from pathlib import Path
+from filelock import FileLock, Timeout
 from .errors import Error
 from .models import Result, now
 from .security import origin
@@ -34,23 +38,68 @@ def validate_api_login(store, tenant_id, key_id, key, api_origin, mode, http_tra
 
 
 def launch(tenant_id):
+    store = Store()
+    store.tenant(tenant_id)
+    # Serialize the native chooser across independent MCP/CLI processes.
+    try:
+        with FileLock(str(store.root / f"login-{tenant_id}.lock"), timeout=0):
+            return _launch_dialog(tenant_id)
+    except Timeout:
+        raise Error("login_in_progress", "A login window is already open for this tenant") from None
+
+
+def _stop_dialog(process):
+    if process.poll() is not None:
+        return
+    if os.name == "nt":
+        # A Windows venv executable can own a second Python process.
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
+    else:
+        process.kill()
+    process.communicate(timeout=10)
+
+
+def _launch_dialog(tenant_id):
+    process = None
     try:
         options={}
         if os.name=="nt":
             startup=subprocess.STARTUPINFO()
             startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW
             startup.wShowWindow=1  # Explicit interactive UI, not an inherited hidden MCP window.
+            startup.lpDesktop = "winsta0\\default"
             options={"startupinfo":startup,"creationflags":subprocess.CREATE_NO_WINDOW}
-        process = subprocess.run([sys.executable, "-m", "xsiam.login_ui", tenant_id], capture_output=True, text=True, timeout=330,**options)
-        output = json.loads(process.stdout)
-        return Result.model_validate(output).model_dump()
+        with tempfile.TemporaryDirectory(prefix="xsiam-login-") as directory:
+            ready = Path(directory) / "ready"
+            process = subprocess.Popen(
+                [sys.executable, "-m", "xsiam.login_ui", tenant_id, "--ready-file", str(ready)],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, **options)
+            deadline = time.monotonic() + 15
+            while not ready.exists() and process.poll() is None:
+                if time.monotonic() >= deadline:
+                    raise Error("login_ui_unavailable", "Login chooser did not become visible within 15 seconds; no browser was opened")
+                time.sleep(0.05)
+            if not ready.exists():
+                raise Error("login_ui_unavailable", "Login chooser exited before displaying its options")
+            stdout, _ = process.communicate(timeout=330)
+            if process.returncode != 0:
+                raise Error("login_ui_unavailable", "Login chooser exited unexpectedly; previous session preserved")
+            return Result.model_validate(json.loads(stdout)).model_dump()
     except subprocess.TimeoutExpired:
         raise Error("login_timeout", "Local login dialog timed out; previous session preserved") from None
+    except Error:
+        raise
     except Exception:
-        raise Error("login_ui_unavailable", "Native dialog unavailable; install a Python distribution with Tk support") from None
+        raise Error("login_ui_unavailable", "Native login chooser unavailable; previous session preserved") from None
+    finally:
+        if process is not None:
+            _stop_dialog(process)
 
 
-def dialog(tenant_id):
+def dialog(tenant_id, ready_file=None):
     import tkinter as tk
     from tkinter import ttk
     from .browser import manual_login
@@ -63,9 +112,7 @@ def dialog(tenant_id):
     root = tk.Tk()
     stage("window_created")
     root.title("XSIAM_Palo_Skills — local login")
-    root.geometry("600x370")
-    # MCP hosts can start their subprocesses hidden; explicitly map this dialog.
-    root.after_idle(lambda: show_dialog(root))
+    root.geometry("600x460")
     ttk.Label(root, text="Secrets stay in this local window. Browser SSO/MFA is manual.").pack(pady=8)
     mode = tk.StringVar(value="standard")
     ttk.Combobox(root, textvariable=mode, values=["standard", "advanced"], state="readonly").pack()
@@ -125,10 +172,20 @@ def dialog(tenant_id):
                ttk.Button(root, text="Browser + manual MFA", command=lambda: work(True))]
     for button in buttons:
         button.pack(pady=3)
+    def visible():
+        root.update_idletasks()
+        root.minsize(600, root.winfo_reqheight())
+        show_dialog(root)
+        root.update_idletasks()
+        if root.winfo_viewable():
+            stage("waiting_for_input")
+            if ready_file is not None:
+                Path(ready_file).write_text("ready", encoding="ascii")
+    # Signal readiness only after both login options have been laid out and mapped.
+    root.after_idle(visible)
     root.protocol("WM_DELETE_WINDOW", cancel)
     root.after(310000, cancel)
     poll()
-    stage("waiting_for_input")
     root.mainloop()
     stage("closed")
     return result
@@ -142,7 +199,12 @@ def show_dialog(root):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("tenant_id")
+    parser.add_argument("--ready-file")
+    args = parser.parse_args()
     try:
-        print(json.dumps(dialog(sys.argv[1])))
+        print(json.dumps(dialog(args.tenant_id, args.ready_file)))
     except Exception:
         print(Result(operation="login", status="error", error={"code": "login_ui_unavailable", "message": "Python Tk native UI is unavailable"}).model_dump_json())

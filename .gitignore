@@ -17,3 +17,6 @@ browser_profiles/
 runtime/
 logs/
 *.har
+.codex/config.toml
+# Local investigation exports may contain customer telemetry.
+/artifacts/
